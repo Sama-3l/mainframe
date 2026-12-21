@@ -180,8 +180,8 @@ async function init() {
       const deviceList = await listDevices();
       devices = `<ul>${deviceList.map((e) => `<li>${e.name} | ${e.platform}</li>`).join("")}</ul>`;
     } else {
-      const tunnelURL = `${await getTunnelUrlWithRetry()}/api`;
-      // const tunnelURL = `${getLocalIPs()[0]}:${PORT}`;
+      // const tunnelURL = `${await getTunnelUrlWithRetry()}/api`;
+      const tunnelURL = `${getLocalIPs()[0]}:3000`;
       const pairingToken = await generatePairingToken();
       tunnUrl = tunnelURL;
       pToken = pairingToken.token;
