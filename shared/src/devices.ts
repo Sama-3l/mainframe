@@ -44,7 +44,7 @@ export function listDevices() : Device[] {
     const db = getDb();
     
     const devices = db.prepare(`
-        SELECT name, platform, token_hash
+        SELECT id, name, platform, token_hash
         FROM devices
         WHERE revoked_at IS NULL
         ORDER BY created_at DESC

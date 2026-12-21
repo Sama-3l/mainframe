@@ -1,7 +1,13 @@
 import { listDevices } from './src'
+import { listMedia } from './src/media';
 import { checkPairingTokens, isPairingOpen, pairingSettings } from './src/pairing';
+import { checkSessions, deleteSessions } from './src/upload';
 
 const res = listDevices();
-checkPairingTokens();
-pairingSettings();
+// checkPairingTokens();
+// pairingSettings();
+// checkSessions();
+console.log(listMedia());
+// deleteSessions();
+// checkSessions();
 console.log(res);
