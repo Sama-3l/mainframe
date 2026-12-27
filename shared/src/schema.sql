@@ -75,6 +75,12 @@ CREATE TABLE IF NOT EXISTS media_items(
   deleted_at        TEXT   
 );
 
+CREATE TABLE IF NOT EXISTS media_date_items(
+  id                TEXT PRIMARY KEY,
+  uploaded_at_date  TEXT NOT NULL UNIQUE CHECK (uploaded_at_date GLOB '????-??-??'),
+  count             INTEGER NOT NULL CHECK (count >= 0)
+);
+
 CREATE INDEX IF NOT EXISTS ix_media_pending
   ON media_items (uploaded_at) WHERE status = 'processing';
 

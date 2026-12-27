@@ -1,5 +1,5 @@
 import { listDevices } from './src'
-import { listMedia } from './src/media';
+import { getMediaDateInfo, listMedia } from './src/media';
 import { checkPairingTokens, isPairingOpen, pairingSettings } from './src/pairing';
 import { checkSessions, deleteSessions } from './src/upload';
 
@@ -8,6 +8,7 @@ const res = listDevices();
 // pairingSettings();
 // checkSessions();
 console.log(listMedia());
+console.log(getMediaDateInfo());
 // deleteSessions();
 // checkSessions();
 console.log(res);

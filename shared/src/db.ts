@@ -32,10 +32,37 @@ export function getDb(): Database.Database {
 }
 
 function migrate(conn: Database.Database) {
-  conn.transaction(() => {
-    conn.exec(SCHEMA_V1); // idempotent
-    conn
-      .prepare("INSERT OR IGNORE INTO server_settings (key, value) VALUES ('server_id', ?)")
-      .run(randomBytes(16).toString("hex"));
-  }).immediate(); // take the write lock up front
+  const currentVersion = conn.pragma("user_version", {
+    simple: true,
+  }) as number;
+
+  const migrations = [
+    // Version 1: Existing schema
+    (db: Database.Database) => {
+      db.exec(SCHEMA_V1);
+
+      db.prepare(`
+        INSERT OR IGNORE INTO server_settings (key, value)
+        VALUES ('server_id', ?)
+      `).run(randomBytes(16).toString("hex"));
+    },
+
+    // Version 2: Media date items
+    (db: Database.Database) => {
+      db.exec(`
+        CREATE TABLE IF NOT EXISTS media_date_items (
+          id TEXT PRIMARY KEY,
+          uploaded_at_date TEXT NOT NULL UNIQUE,
+          count INTEGER NOT NULL DEFAULT 0
+        );
+      `);
+    },
+  ];
+
+  for (let i = currentVersion; i < migrations.length; i++) {
+    conn.transaction(() => {
+      migrations[i](conn);
+      conn.pragma(`user_version = ${i + 1}`);
+    }).immediate();
+  }
 }

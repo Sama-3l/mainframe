@@ -84,3 +84,10 @@ export function getRelativePath({ mediaId, ownerId } : { mediaId: string, ownerI
         WHERE id = ? AND owner_id = ? AND deleted_at IS NULL
     `).get(mediaId, ownerId) as GetRelativePath | undefined;
 }
+
+export function getMediaDateInfo(){
+    const db = getDb();
+    return db.prepare(`
+        SELECT * FROM media_date_items    
+    `).all();
+}

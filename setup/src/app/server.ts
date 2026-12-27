@@ -174,15 +174,15 @@ function getLocalIPs(): string[] {
 
 async function init() {
   try {
-    pairingOpen = await isPairingOpen(); // await is harmless if it's sync
+    pairingOpen = isPairingOpen(); // await is harmless if it's sync
 
     if (!pairingOpen) {
-      const deviceList = await listDevices();
+      const deviceList = listDevices();
       devices = `<ul>${deviceList.map((e) => `<li>${e.name} | ${e.platform}</li>`).join("")}</ul>`;
     } else {
       // const tunnelURL = `${await getTunnelUrlWithRetry()}/api`;
-      const tunnelURL = `${getLocalIPs()[0]}:3000`;
-      const pairingToken = await generatePairingToken();
+      const tunnelURL = `http://${getLocalIPs()[0]}:3000/api`;
+      const pairingToken = generatePairingToken();
       tunnUrl = tunnelURL;
       pToken = pairingToken.token;
 

@@ -127,6 +127,13 @@ export function finalizeUpload( params : CompleteUpload){
         device_os: session.device_os,
         status: "ready"
     });
+
+    const date = now.toISOString().split("T")[0];
+    db.prepare(`INSERT INTO media_date_items(id, uploaded_at_date, count) 
+        VALUES (@id, @date, 1)
+        ON CONFLICT(uploaded_at_date)
+        DO UPDATE SET count = count + 1
+    `).run({id: randomUUID(), date});
 }
 
 export function checkSessions() {
