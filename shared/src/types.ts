@@ -98,3 +98,8 @@ export interface GetRelativePath {
     relative_path: string, 
     mime_type: string 
 }
+
+export interface GalleryWireframe{
+    date: string,
+    count: number
+}

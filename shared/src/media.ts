@@ -1,5 +1,5 @@
 import { getDb } from "./db";
-import { GetPaginatedMediaRequest, GetRelativePath, MediaItem, MediaItemsPagination } from "./types";
+import { GalleryWireframe, GetPaginatedMediaRequest, GetRelativePath, MediaItem, MediaItemsPagination } from "./types";
 
 const toCamel = (s: string) =>
     s.replace(/_([a-z])/g, (_, c) => c.toUpperCase());
@@ -85,9 +85,13 @@ export function getRelativePath({ mediaId, ownerId } : { mediaId: string, ownerI
     `).get(mediaId, ownerId) as GetRelativePath | undefined;
 }
 
-export function getMediaDateInfo(){
+export function getMediaDateInfo() : GalleryWireframe[] {
     const db = getDb();
     return db.prepare(`
-        SELECT * FROM media_date_items    
-    `).all();
+        SELECT 
+            uploaded_at_date AS date,
+            count
+        FROM media_date_items
+        ORDER BY uploaded_at_date DESC
+    `).all() as GalleryWireframe[];
 }
