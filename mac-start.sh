@@ -1,4 +1,3 @@
-
 #!/usr/bin/env bash
 
 # MainFrame macOS launcher
@@ -14,16 +13,17 @@ CLEANING=0
 echo "======================================"
 echo "       Starting MainFrame"
 echo "======================================"
-echo "Node: $(node -v)"
-echo "npm:  $(npm -v)"
 
 # Verify dependencies
-for cmd in node npm cloudflared curl pgrep; do
+for cmd in node npm curl pgrep; do
     if ! command -v "$cmd" >/dev/null 2>&1; then
         echo "ERROR: Required command not found: $cmd"
         exit 1
     fi
 done
+
+echo "Node: $(node -v)"
+echo "npm:  $(npm -v)"
 
 # Verify project directories
 for dir in "$BASE_DIR/api" "$BASE_DIR/setup"; do
@@ -58,14 +58,18 @@ cleanup() {
 
     # Graceful shutdown
     for pid in "${PIDS[@]}"; do
-        kill_tree "$pid" TERM
+        if kill -0 "$pid" 2>/dev/null; then
+            kill_tree "$pid" TERM
+        fi
     done
 
     sleep 2
 
     # Force-kill anything remaining
     for pid in "${PIDS[@]}"; do
-        kill_tree "$pid" KILL
+        if kill -0 "$pid" 2>/dev/null; then
+            kill_tree "$pid" KILL
+        fi
     done
 
     wait 2>/dev/null || true
@@ -76,6 +80,18 @@ cleanup() {
 trap cleanup EXIT
 trap 'exit 130' INT
 trap 'exit 143' TERM
+
+# Check whether all running services are healthy
+check_services() {
+    for i in "${!PIDS[@]}"; do
+        if ! kill -0 "${PIDS[$i]}" 2>/dev/null; then
+            echo "ERROR: ${NAMES[$i]} process has stopped!"
+            return 1
+        fi
+    done
+
+    return 0
+}
 
 # ======================================
 # 1. START API
@@ -125,33 +141,11 @@ fi
 echo "API is ready!"
 
 # ======================================
-# 3. START CLOUDFLARE
+# 3. START SETUP SERVER
 # ======================================
 
 echo
-echo "[2/3] Starting Cloudflare tunnel..."
-
-cloudflared tunnel \
-    --url http://127.0.0.1:3000 \
-    --metrics 127.0.0.1:20242 &
-
-TUNNEL_PID=$!
-PIDS+=("$TUNNEL_PID")
-NAMES+=("Cloudflare")
-
-sleep 2
-
-if ! kill -0 "$TUNNEL_PID" 2>/dev/null; then
-    echo "ERROR: Cloudflare tunnel exited unexpectedly."
-    exit 1
-fi
-
-# ======================================
-# 4. START SETUP SERVER
-# ======================================
-
-echo
-echo "[3/3] Starting setup server on port 4000..."
+echo "[2/3] Starting Setup server on port 4000..."
 
 (
     cd "$BASE_DIR/setup" || exit 1
@@ -161,6 +155,9 @@ echo "[3/3] Starting setup server on port 4000..."
 SETUP_PID=$!
 PIDS+=("$SETUP_PID")
 NAMES+=("Setup")
+
+# Wait for Setup server process
+echo "Waiting for Setup server..."
 
 sleep 2
 
@@ -179,18 +176,14 @@ echo "       MainFrame is running!"
 echo "======================================"
 echo "API:       http://localhost:3000"
 echo "Setup:     http://localhost:4000"
-echo "Tunnel:    Check Cloudflare output above"
 echo "======================================"
 echo "Press Ctrl+C to stop all services."
 
-# Monitor all services
-while true; do
-    for i in "${!PIDS[@]}"; do
-        if ! kill -0 "${PIDS[$i]}" 2>/dev/null; then
-            echo "ERROR: ${NAMES[$i]} process has stopped!"
-            exit 1
-        fi
-    done
+# ======================================
+# MONITOR SERVICES
+# ======================================
 
+while true; do
+    check_services || exit 1
     sleep 1
 done
