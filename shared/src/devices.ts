@@ -53,6 +53,16 @@ export function listDevices() : Device[] {
     return devices;
 }
 
+export function removeDevices() {
+    const db = getDb();
+
+    db.prepare(`
+        UPDATE devices
+        SET revoked_at = ?
+        WHERE revoked_at IS NULL;
+    `).run(Date.now());
+}
+
 export function revokeDevice(id: string) {
     const db = getDb();
     const now = Math.floor(Date.now() / 1000)

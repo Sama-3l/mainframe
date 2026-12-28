@@ -1,5 +1,6 @@
 import { getDb } from "./db";
-import { createDevice, revokeDevice } from "./devices";
+import { createDevice, removeDevices, revokeDevice } from "./devices";
+import { deleteAllMedia } from "./media";
 import { generateToken, sha256 } from "./token";
 import { Device, PairingResult } from "./types";
 
@@ -88,6 +89,13 @@ export function unpair(id: string){
     const db = getDb();
     db.prepare("UPDATE server_settings SET value = '1' WHERE key = 'pairing_open'").run();
     revokeDevice(id);
+}
+
+export function resetPair(){
+    const db = getDb();
+    db.prepare("UPDATE server_settings SET value = '1' WHERE key = 'pairing_open'").run();
+    db.prepare("DELETE FROM tokens")
+    removeDevices();
 }
 
 export function pairingSettings(){

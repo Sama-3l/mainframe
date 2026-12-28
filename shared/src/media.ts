@@ -104,3 +104,9 @@ export function getMediaDateInfo() : GalleryWireframe[] {
         ORDER BY uploaded_at_date DESC
     `).all() as GalleryWireframe[];
 }
+
+export function deleteAllMedia() {
+    const db = getDb();
+    db.prepare(`DELETE FROM media_items`).run();
+    db.prepare(`DELETE FROM media_date_items`).run();
+}
