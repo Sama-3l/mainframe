@@ -121,7 +121,7 @@ export function finalizeUpload( params : CompleteUpload) : MediaItem {
         sha256: session.sha256,
         relative_path: relativePath,
         captured_at: session.captured_at,
-        sort_at: now.toISOString(),
+        sort_at: session.captured_at ?? now.toISOString(),
         uploaded_at: now.toISOString(),
         modified_at: now.toISOString(),
         device_model: session.device_model,
@@ -129,7 +129,7 @@ export function finalizeUpload( params : CompleteUpload) : MediaItem {
         status: "ready"
     });
 
-    const date = now.toISOString().split("T")[0];
+    const date = (session.captured_at ?? now.toISOString()).split("T")[0];
     db.prepare(`INSERT INTO media_date_items(id, uploaded_at_date, count) 
         VALUES (@id, @date, 1)
         ON CONFLICT(uploaded_at_date)
