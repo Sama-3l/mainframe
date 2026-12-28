@@ -83,7 +83,7 @@ export const POST = withAuth<Ctx>(async (_req : NextRequest, { params }) => {
         await mkdir(path.dirname(fixedPath), { recursive: true });
         await rename(assembledPath, fixedPath);
 
-        finalizeUpload({
+        const mediaItem = finalizeUpload({
             session: session, 
             mediaId: mediaId, 
             ownerId: deviceId, 
@@ -93,7 +93,7 @@ export const POST = withAuth<Ctx>(async (_req : NextRequest, { params }) => {
         });
 
         await rm(chunkDir, { recursive: true, force: true });
-        return success(201, "Upload Completed" ,{ mediaId, status: "ready", sha256, size: session.size });
+        return success(201, "Upload Completed" ,{ status: "ready", sha256, size: session.size, mediaItem : mediaItem });
     }catch(err){
         return fail(415, "unsupported_type", "File type not supported");
     }

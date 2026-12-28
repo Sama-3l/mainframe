@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
-import { CompleteUpload, CreateSessionRequest, LoadSessionRequest } from './types';
+import { CompleteUpload, CreateSessionRequest, LoadSessionRequest, MediaItem } from './types';
 import { getDb } from './db';
+import { getMediaById } from "./media";
 
 const SESSION_TTL_MS = 48 * 60 * 60 * 1000;
 const CHUNK_SIZE = 5 * 1024 * 1024;
@@ -92,7 +93,7 @@ export function updateSessionAfterChunkUpload(uploadId : string, now : number, n
       });
 }
 
-export function finalizeUpload( params : CompleteUpload){
+export function finalizeUpload( params : CompleteUpload) : MediaItem {
     const { session, mediaId, ownerId, type, mimeType, relativePath } = params;
     const db = getDb();
     const now = new Date();
@@ -134,6 +135,8 @@ export function finalizeUpload( params : CompleteUpload){
         ON CONFLICT(uploaded_at_date)
         DO UPDATE SET count = count + 1
     `).run({id: randomUUID(), date});
+
+    return getMediaById({mediaId});
 }
 
 export function checkSessions() {
