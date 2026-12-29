@@ -34,6 +34,9 @@ CREATE TABLE IF NOT EXISTS upload_sessions(
   device_os     TEXT,
   captured_at   TEXT,
 
+  width             INTEGER NOT NULL,
+  height            INTEGER NOT NULL,
+
   -- media_id      TEXT REFERENCES media_items(id) ON DELETE SET NULL,
 
   status        TEXT NOT NULL DEFAULT 'open' CHECK (status IN ('open','assembling','completed','aborted','expired','failed')),
@@ -67,6 +70,9 @@ CREATE TABLE IF NOT EXISTS media_items(
   uploaded_at       TEXT NOT NULL CHECK (uploaded_at GLOB '????-??-??T*'),
   modified_at       TEXT NOT NULL CHECK (modified_at GLOB '????-??-??T*'),
 
+  width             INTEGER NOT NULL,
+  height            INTEGER NOT NULL,
+
   device_model      TEXT,
   device_os         TEXT,
 
@@ -80,6 +86,11 @@ CREATE TABLE IF NOT EXISTS media_date_items(
   uploaded_at_date  TEXT NOT NULL UNIQUE CHECK (uploaded_at_date GLOB '????-??-??'),
   count             INTEGER NOT NULL CHECK (count >= 0)
 );
+
+-- GET MEDIA TIMESTAMP FOR ALL MEDIA BY THIS USER
+
+CREATE INDEX IF NOT EXISTS idx_media_created_date
+ON media_items(date(sort_at), sort_at DESC, id DESC);
 
 CREATE INDEX IF NOT EXISTS ix_media_pending
   ON media_items (uploaded_at) WHERE status = 'processing';

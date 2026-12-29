@@ -15,6 +15,8 @@ const MEDIA_COLUMNS = `
     sort_at,
     uploaded_at,
     modified_at,
+    width,
+    height,
     device_model,
     device_os,
     status,

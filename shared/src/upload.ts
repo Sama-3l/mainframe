@@ -7,7 +7,7 @@ const SESSION_TTL_MS = 48 * 60 * 60 * 1000;
 const CHUNK_SIZE = 5 * 1024 * 1024;
 
 export function createSession(params : CreateSessionRequest) {
-    const {ownerId, filename, size, mimeType, sha256, deviceModel, deviceOS, capturedAt } = params;
+    const {ownerId, filename, size, mimeType, sha256, deviceModel, deviceOS, capturedAt, height, width } = params;
     
     const db = getDb();
     const id = randomUUID();                          // server-generated, unguessable
@@ -34,6 +34,7 @@ export function createSession(params : CreateSessionRequest) {
         INSERT INTO upload_sessions (
         id, owner_id, filename, size, mime_type, sha256,
         device_model, device_os, captured_at,
+        height, width,
         chunk_size, chunk_count,
         created_at, last_activity_at, expires_at
         ) VALUES (
@@ -52,6 +53,8 @@ export function createSession(params : CreateSessionRequest) {
         deviceModel,
         deviceOS,
         capturedAt: capturedAt,
+        height,
+        width,
         CHUNK_SIZE,
         chunkCount,
         now: now.toISOString(),
@@ -71,7 +74,7 @@ export function createSession(params : CreateSessionRequest) {
 export function loadSession(id: string, ownerId: string){
     const db = getDb();
     const session = db.prepare(
-        `SELECT id, size, chunk_size, chunk_count, status, created_at, expires_at, sha256, device_model, device_os, captured_at, filename
+        `SELECT id, size, chunk_size, chunk_count, status, created_at, expires_at, sha256, device_model, device_os, captured_at, height, width filename
         FROM upload_sessions WHERE id = ? AND owner_id = ?`
     )
     .get(id, ownerId) as LoadSessionRequest | undefined;
@@ -103,12 +106,12 @@ export function finalizeUpload( params : CompleteUpload) : MediaItem {
             id, owner_id, session_id, type, original_filename,
             mime_type, size_bytes, sha256, relative_path,
             captured_at, sort_at, uploaded_at, modified_at,
-            device_model, device_os, status 
+            height, width, device_model, device_os, status 
         ) VALUES (
             @id, @owner_id, @session_id, @type, @original_filename,
             @mime_type, @size_bytes, @sha256, @relative_path,
             @captured_at, @sort_at, @uploaded_at, @modified_at,
-            @device_model, @device_os, @status
+            @height, @width, @device_model, @device_os, @status
         )`
     ).run({
         id: mediaId,
@@ -122,6 +125,8 @@ export function finalizeUpload( params : CompleteUpload) : MediaItem {
         relative_path: relativePath,
         captured_at: session.captured_at,
         sort_at: session.captured_at ?? now.toISOString(),
+        height: session.height,
+        width: session.width,
         uploaded_at: now.toISOString(),
         modified_at: now.toISOString(),
         device_model: session.device_model,

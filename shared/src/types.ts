@@ -31,6 +31,8 @@ export interface CreateSessionRequest{
     sha256: string | undefined,
     deviceModel: string | null,
     deviceOS: string | null,
+    height: number,
+    width: number,
     capturedAt: string | null,
 }
 
@@ -56,6 +58,8 @@ export interface LoadSessionRequest{
     device_model: string | undefined,
     device_os: string | undefined,
     captured_at: string | null,
+    height: number,
+    width: number,
 }
 
 export interface GetPaginatedMediaRequest{
@@ -87,6 +91,8 @@ export interface MediaItem {
     sortAt: string;
     uploadedAt: string;
     modifiedAt: string;
+    width: number;
+    height: number;
     deviceModel: string | null;
     deviceOs: string | null;
     status: 'processing' | 'ready' | 'failed';

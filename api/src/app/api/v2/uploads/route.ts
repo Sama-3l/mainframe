@@ -12,13 +12,15 @@ interface UploadRequest {
     deviceModel: string;
     deviceOS: string;
     capturedAt: string;
+    height: number;
+    width: number;
 }
 
 export const POST = withAuth(async (_req: NextRequest, ctx) => {
-    const { filename, size, mimeType, sha256, deviceModel, deviceOS, capturedAt } = await _req.json() as UploadRequest;
+    const { filename, size, mimeType, sha256, deviceModel, deviceOS, capturedAt, height, width } = await _req.json() as UploadRequest;
     const token = (_req.headers.get("authorization") ?? "").split(" ")[1];
     const deviceId = token.split(".")[0];
-    const response = createSession({ ownerId : deviceId, filename, size, mimeType, sha256, deviceModel, deviceOS, capturedAt });
+    const response = createSession({ ownerId : deviceId, filename, size, mimeType, sha256, deviceModel, deviceOS, capturedAt, height, width });
 
     return NextResponse.json({
         success: true, 
