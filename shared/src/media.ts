@@ -84,8 +84,8 @@ export function getMediaById({ mediaId } : { mediaId : string }) : MediaItem {
     const media = db.prepare(`
             SELECT ${MEDIA_COLUMNS} FROM media_items
             WHERE id = ? AND status = 'ready' AND deleted_at is NULL
-        `).all(mediaId) as MediaItem[];
-    return media[0];
+        `).all(mediaId) as Record<string, unknown>[];
+    return camelizeRow<MediaItem>(media[0]);
 }
 
 export function getRelativePath({ mediaId, ownerId } : { mediaId: string, ownerId: string }) : GetRelativePath | undefined {
