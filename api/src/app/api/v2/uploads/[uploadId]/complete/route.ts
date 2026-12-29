@@ -82,7 +82,6 @@ export const POST = withAuth<Ctx>(async (_req : NextRequest, { params }) => {
         const fixedPath = path.join(env.GALLERY_PATH, relativePath);
         await mkdir(path.dirname(fixedPath), { recursive: true });
         await rename(assembledPath, fixedPath);
-
         const mediaItem = finalizeUpload({
             session: session, 
             mediaId: mediaId, 

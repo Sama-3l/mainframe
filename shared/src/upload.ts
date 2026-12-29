@@ -33,13 +33,12 @@ export function createSession(params : CreateSessionRequest) {
     db.prepare(`
         INSERT INTO upload_sessions (
         id, owner_id, filename, size, mime_type, sha256,
-        device_model, device_os, captured_at,
-        height, width,
+        device_model, device_os, captured_at, height, width,
         chunk_size, chunk_count,
         created_at, last_activity_at, expires_at
         ) VALUES (
         @id, @ownerId, @filename, @size, @mimeType, @sha256,
-        @deviceModel, @deviceOS, @capturedAt,
+        @deviceModel, @deviceOS, @capturedAt, @height, @width,
         @CHUNK_SIZE, @chunkCount,
         @now, @now, @expiresAt
         )`
@@ -74,7 +73,10 @@ export function createSession(params : CreateSessionRequest) {
 export function loadSession(id: string, ownerId: string){
     const db = getDb();
     const session = db.prepare(
-        `SELECT id, size, chunk_size, chunk_count, status, created_at, expires_at, sha256, device_model, device_os, captured_at, height, width filename
+        `SELECT id, size, chunk_size, 
+        chunk_count, status, created_at, 
+        expires_at, sha256, device_model, 
+        device_os, captured_at, height, width, filename
         FROM upload_sessions WHERE id = ? AND owner_id = ?`
     )
     .get(id, ownerId) as LoadSessionRequest | undefined;
@@ -99,7 +101,7 @@ export function updateSessionAfterChunkUpload(uploadId : string, now : number, n
 export function finalizeUpload( params : CompleteUpload) : MediaItem {
     const { session, mediaId, ownerId, type, mimeType, relativePath } = params;
     const db = getDb();
-    const now = new Date();
+    const now = new Date();    
 
     db.prepare(
         `INSERT INTO media_items (
@@ -133,14 +135,14 @@ export function finalizeUpload( params : CompleteUpload) : MediaItem {
         device_os: session.device_os,
         status: "ready"
     });
-
+    
     const date = (session.captured_at ?? now.toISOString()).split("T")[0];
     db.prepare(`INSERT INTO media_date_items(id, uploaded_at_date, count) 
         VALUES (@id, @date, 1)
         ON CONFLICT(uploaded_at_date)
         DO UPDATE SET count = count + 1
     `).run({id: randomUUID(), date});
-
+    
     return getMediaById({mediaId});
 }
 
