@@ -1,5 +1,5 @@
 import { getDb } from "./db";
-import { GalleryWireframe, GetPaginatedMediaRequest, GetRelativePath, MediaItem, MediaItemsPagination } from "./types";
+import { GalleryWireframe, GetPaginatedMediaRequest, MediaDateRow, GetRelativePath, MediaItem, MediaItemsPagination } from "./types";
 
 const toCamel = (s: string) =>
     s.replace(/_([a-z])/g, (_, c) => c.toUpperCase());
@@ -105,6 +105,19 @@ export function getMediaDateInfo() : GalleryWireframe[] {
         FROM media_date_items
         ORDER BY uploaded_at_date DESC
     `).all() as GalleryWireframe[];
+}
+
+export function getWireframeDaysDetails() : MediaDateRow[] {
+    const db = getDb();
+    const getDates = db.prepare(`
+        SELECT
+        DATE(uploaded_at / 1000, 'unixepoch') AS date,
+        uploaded_at
+        FROM media_items
+        ORDER BY uploaded_at DESC;
+    `)
+    const rows = getDates.all() as MediaDateRow[];
+    return rows;
 }
 
 export function deleteAllMedia() {

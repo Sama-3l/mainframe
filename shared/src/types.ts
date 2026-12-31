@@ -109,3 +109,8 @@ export interface GalleryWireframe{
     date: string,
     count: number
 }
+
+export interface MediaDateRow {
+  date: string;
+  uploaded_at: number;
+}
